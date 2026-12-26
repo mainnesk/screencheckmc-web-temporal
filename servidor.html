@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fzmIjowAIsKxNLkE7REYH7XtuFoHaSjHG0XMhbRp35o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Demo · Historial del servidor · ScreenCheckMc</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#3987ff;--line:#26354a;--dim:#a4b5cb;--surface:#121c29}
+body{margin:0;background:#0b1018;color:#f1f5f9;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+.wrap{width:min(1120px,91%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#0e1520}
+.bar,.brand,.intro,.actions,.account,.pager,.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,.intro,.pager{justify-content:space-between}
+header .bar{padding:18px 0}
+.brand{font-size:19px;font-weight:650;letter-spacing:-.4px}
+.brand b{font:900 34px/1 "Arial Black","Segoe UI",sans-serif;letter-spacing:-3px}
+i{font-style:normal;color:var(--blue)}
+.brand span{border-left:1px solid #36485f;color:var(--dim);padding-left:14px;font-size:15px;font-weight:500}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:clamp(29px,4vw,40px);line-height:1.16;letter-spacing:-1.3px;margin:9px 0 12px}
+h2{font-size:29px}h3{font-size:19px;margin:22px 0 7px}
+p{color:var(--dim)}strong{color:#e0eafa}
+p,td,strong,h2{overflow-wrap:anywhere}
+.label{font-size:12px;letter-spacing:1.5px;font-weight:650;color:#86b9ff;text-transform:uppercase}
+.muted{font-size:13px;margin:17px 0 32px}
+button,input{font:inherit;border:1px solid #31425a;border-radius:8px;color:#eff5ff}
+button{cursor:pointer;background:#19273a;font-weight:600;padding:10px 16px;font-size:14px}
+button:hover:enabled{background:#263c59}
+button:disabled{opacity:.5;cursor:default}
+.primary{border-color:#347dff;background:#2366d5}
+.primary:hover:enabled{background:#2777ec}
+:focus-visible{outline:2px solid #88beff;outline-offset:3px}
+input{display:block;width:100%;margin-top:7px;background:#0c1420;padding:11px 13px;font-size:15px;min-height:46px}
+label{font-weight:600;font-size:14px;color:#cdd9e9}
+.box,dialog,.stat{border:1px solid var(--line);background:var(--surface);border-radius:14px}
+.login{max-width:492px;margin:clamp(34px,10vh,120px) auto 0;padding:clamp(20px,4vw,38px)}
+.login label{display:block;margin-top:22px}
+.login button{width:100%;margin-top:24px;padding:13px}
+.login .muted{text-align:center;margin-bottom:0}
+#notice,#feedback{color:#ffd099;margin:16px auto;text-align:center}
+.intro{margin:46px 0 26px;align-items:flex-end}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.stat{padding:17px 20px;text-align:left;min-width:0}
+.stat[aria-pressed=true]{border-color:#408afe;background:#122847}
+.stat b{display:block;margin-top:5px;font-size:31px;font-weight:650;line-height:1.25;font-variant-numeric:tabular-nums}
+.status{color:var(--tone,#a5c9ff);gap:8px;font-size:14px;font-weight:600}
+.status:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+.Clean{--tone:#64e3af}.Suspicious{--tone:#ffca75}.Detected{--tone:#ff8f99}.Inconclusive{--tone:#b6c4df}
+.tablebox{overflow:hidden}
+#filters{display:flex;align-items:end;gap:12px;padding:22px}
+#filters label:first-child{flex:1}#filters label{min-width:0}
+#filters button{min-height:46px}
+table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
+th,td{border-block:1px solid var(--line);padding:14px 20px}
+th{font-weight:500;font-size:13px;background:#101926;color:#a8bedb}
+th:first-child{width:23%}th:nth-child(3){width:23%}th:last-child{width:14%}
+td:first-child{font-weight:600}
+td:nth-child(2),td:nth-child(3),.pager{font-size:14px;color:var(--dim)}
+td:last-child{text-align:right}
+td button{color:#8ebeff;background:transparent;border:0;padding:6px}
+.pager{padding:15px 20px}
+#empty{text-align:center;padding:44px 20px}
+dialog{width:min(680px,94%);padding:26px;max-height:88dvh;color:#f1f5f9}
+dialog::backdrop{background:#03060dd9}
+dialog article{padding:15px 0;border-top:1px solid var(--line)}
+dialog article p{margin-top:6px}
+dialog .status{margin:12px 0}
+#feedback:empty,#exports:empty{display:none}
+#exports{padding-top:18px;margin-top:10px;border-top:1px solid var(--line)}
+@media(max-width:850px){
+.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat:first-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}
+.stat{padding:12px 14px}.stat b{font-size:24px}
+#filters{display:grid;grid-template-columns:1fr 1fr;padding:15px;gap:9px}
+#filters label{grid-column:span 2}
+thead{display:none}tbody,table{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;padding:14px 16px;border-block-start:1px solid var(--line)}
+td{border:none;padding:0;align-self:center}
+td:nth-child(2){grid-column:1;grid-row:2}
+td:nth-child(3){grid-column:1;grid-row:3}
+td:nth-child(4){grid-column:2;grid-row:1}.status{font-size:13px}td .status{justify-content:flex-end}
+td:last-child{grid-column:2;grid-row:2/4}
+.intro{margin-top:30px}
+button{padding:10px 12px}.pager{gap:10px}.brand{font-size:17px}
+.actions,.account{gap:8px}
+dialog{padding:18px}
+}
+
+.owner .stats{grid-template-columns:repeat(6,1fr)}
+.owner .stat{padding:16px}
+.owner .intro h1{overflow-wrap:anywhere}
+.owner small{display:block;color:#9eb0ca;font:12px/1.6 Consolas,monospace;margin-top:3px;overflow-wrap:anywhere}
+.owner select{display:block;border:1px solid #31425a;border-radius:8px;color:#eff5ff;font:15px "Segoe UI",sans-serif;width:100%;margin-top:7px;background:#0c1420;padding:11px 13px;min-height:46px}
+.owner #filters label:nth-child(2){flex:1}
+.owner .Running{--tone:#8acbff}
+.owner td:nth-child(2){color:#d8e6fa}
+.owner .account strong{font:13px Consolas,monospace;color:#b1c7e4}
+@media(min-width:851px) and (max-width:1080px){.owner .stats{grid-template-columns:repeat(3,1fr)}.owner td,.owner th{padding:12px}.owner #filters{flex-wrap:wrap}.owner #filters label{min-width:165px}}
+@media(max-width:850px){.owner .stats{grid-template-columns:repeat(2,1fr)}.owner .stat:first-child{grid-column:auto;display:block}.owner .stat{padding:12px}.owner td:nth-child(2):before{content:'Staff · ';color:#9eb0ca}}
+</style>
+
+<meta name="robots" content="noindex,nofollow"><style>
+#sc-pages{background:#101b2a;color:#c5d3e6;border-bottom:1px solid #293d57;font:14px/1.45 'Segoe UI',system-ui,sans-serif}
+#sc-pages>div{max-width:1250px;width:92%;margin:auto;display:flex;align-items:center;gap:6px 14px;padding:10px 0;flex-wrap:wrap}
+#sc-pages strong{color:#90c2ff;font-weight:650;margin-right:auto}
+#sc-pages a{font:inherit;color:#b8cce4;text-decoration:none;padding:5px 8px;border-radius:6px}
+#sc-pages a[aria-current],#sc-pages a:hover{background:#1e385b;color:white}
+#sc-pages a:focus-visible{outline:2px solid #91c2ff}
+#sc-pages small{flex:1 0 100%;color:#f2d695;font-size:13px}
+@media(max-width:700px){#sc-pages strong{flex:1 0 100%}#sc-pages>div{gap:4px}#sc-pages a{font-size:13px;padding:5px}}
+</style></head>
+<body class="owner"><div id="sc-pages" role="navigation" aria-label="Webs de ScreenCheckMc"><div><strong>ScreenCheckMc · Beta 0.18</strong><a href="index.html">Jugadores</a><a href="panel.html">Panel administrativo</a><a href="staff.html">Staff</a><a href="servidor.html" aria-current="page">Servidor</a><small>Demostración con datos ficticios · No introduzcas datos reales. Los cambios se pierden al recargar.</small></div></div>
+<header><div class="wrap bar">
+<div class="brand"><b aria-hidden="true">S<i>C</i></b> ScreenCheckMc<span>Servidor</span></div>
+<div class="account" hidden id="account"><strong id="who"></strong><button id="leave">Cerrar sesión</button></div>
+</div></header>
+<main class="wrap">
+<section id="login" hidden><form id="enter" hidden><input type="hidden" id="token" disabled></form><span id="loginError"></span></section>
+<p id="notice" role="alert" hidden></p>
+<section id="dashboard" hidden>
+<div class="intro"><div><p class="label">HISTORIAL DEL SERVIDOR</p><h1 id="server"></h1><p id="subtitle"></p></div>
+<div class="actions"><button id="reload" class="primary">Actualizar</button></div></div>
+<div id="stats" class="stats" aria-label="Filtrar por estado"></div>
+<div class="box tablebox">
+<form id="filters">
+<label>Jugador<input id="player" maxlength="40" type="search" placeholder="Buscar por alias" autocomplete="off"></label>
+<label>Miembro del staff<select id="member"><option value="">Todo el equipo</option></select></label>
+<label>Fecha UTC<input type="date" id="day"></label>
+<button type="submit" class="primary">Filtrar</button><button id="reset" type="button">Quitar filtros</button>
+</form>
+<table><thead><tr><th>Jugador y sesión</th><th>Staff</th><th>Fecha UTC</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty" hidden></p>
+<div class="pager"><span id="summary" aria-live="polite"></span><div class="actions"><button id="prev">Anterior</button><button id="next">Siguiente</button></div></div>
+</div>
+<p class="muted" id="scope"></p>
+</section>
+</main>
+<dialog id="detail" aria-labelledby="heading"><div class="bar"><p class="label">DETALLE DE LA REVISIÓN</p><button id="close">Cerrar ×</button></div>
+<h2 id="heading"></h2><div id="body"></div><div class="actions" id="exports"></div><p role="status" id="feedback"></p></dialog>
+<script>// Esta fuente de datos se incluye exclusivamente en la vista previa descargable.
+window.demoStaff = async (action, args) => {
+  const members=[{id:"1",name:"Nexo"},{id:"2",name:"Luma"},{id:"3",name:"Vega"}];
+  const people=["Prisma_7","Cobre","NubeAzul","Bosque_9","Kiro","Marea","Bruma","Orion","Nieve","Atlas_2","Rio","Cobre","Marea","Sol","Orion","Viento","Pico_45","Neo"];
+  const outcomes=["Clean","Suspicious","Running","Clean","Detected","Inconclusive","Clean","Clean","Suspicious","Clean","Clean","Inconclusive","Clean","Clean","Clean","Suspicious","Clean","Clean"];
+  const history=people.map((player,i)=>{
+    const member=members[i%3];
+    return {player,member:member.id,staff:member.name,id:"SS-DEMO-"+(218-i),result:outcomes[i],
+      started:"2026-12-"+(26-Math.floor(i/3))+"T"+(18-i%3)+":"+[42,25,12][i%3]+":30Z"};
+  });
+  const profile={staff:"Vista previa · Datos ficticios",server:"Atlas PvP",permissions:6,members};
+  if(action==="history"){
+    const rows=history.filter(h=>(!args.date||h.started.startsWith(args.date)) &&
+      (!args.member||h.member===args.member)&&h.player.toLowerCase().includes((args.player||"").trim().toLowerCase()));
+    const found=rows.filter(h=>!args.result||args.result===h.result);
+    const totals={allCount:rows.length,total:found.length,players:new Set(found.map(r=>r.player)).size,staffCount:new Set(found.map(r=>r.staff)).size};
+    for(const state of new Set(outcomes))totals[state.toLowerCase()]=rows.filter(h=>h.result===state).length;
+    const page=Math.min(args.page,Math.max(0,Math.ceil(found.length/15)-1));
+    return {...profile,totals,history:found.slice(page*15,page*15+15),page};
+  }
+  const h=history.find(x=>x.id===args.session);
+  const corrected=h===history[0], control=h.result==="Detected";
+  const evidence=control||corrected||h.result==="Suspicious";
+  return {jugador:h.player, identificador:h.id,staff:h.staff,servidor:profile.server,
+    aviso:"Sesión ficticia de la vista previa. Ningún jugador real ha sido analizado.",resultado:h.result,
+    original:corrected?"Suspicious":h.result,inicioUtc:h.started,duracionSegundos:138,
+    evidencias:evidence?[{cliente:control?"Control positivo":"sc_review",tipoArchivo:control?"JSON":"JAR",
+      motivo:control?"Huella idéntica al control de prueba inofensivo.":"El identificador declarado figura en la lista de revisión.",
+      fiabilidad:control?"Alta para el control":"Baja",fechaUtc:h.started}]:[],
+    cambios:corrected?[{anterior:"Suspicious",nuevo:"Clean",accion:"Corrección",revisor:h.staff,
+      fechaUtc:"2026-12-26T18:46:00Z",motivo:"Se comprobó que la muestra era un ejemplo legítimo."}]:[]};
+};
+
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const preview = window.demoStaff;
+  const owner = Boolean($("member"));
+  const states = ["Clean","Suspicious","Detected","Inconclusive"];
+  if(owner) states.push("Running");
+  let token = "", version = 0, permissions = 0, page = 0, active = "", filter = {}, generation = 0;
+  let checking = false, expiry, poll;
+  function make(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function notice(msg) { $("notice").textContent=msg; $("notice").hidden=!msg; }
+  function date(value) { return value ? value.replace("T"," ").replace("Z","") : "Sin fecha"; }
+  function badge(state) { return make("span",state==="Running"?"En curso":state || "Todas","status "+(states.includes(state)?state:"")); }
+  function closeDetail() {
+    generation++;
+    $("detail").close();
+    $("body").replaceChildren(); $("exports").replaceChildren();
+    $("heading").textContent=""; $("feedback").textContent="";
+  }
+  function clear(message) {
+    version++; token=""; active=""; filter={}; page=0; permissions=0;
+    clearTimeout(expiry); clearInterval(poll);
+    closeDetail();
+    for (const id of ["stats","rows","server","who","subtitle","summary","empty"]) $(id).replaceChildren();
+    $("dashboard").hidden=$("account").hidden=true;
+    if(owner)$("member").replaceChildren();
+    $("login").hidden=false;
+    $("filters").reset(); $("enter").reset(); notice(message);
+  }
+  async function send(action, args={}, key=token) {
+    return preview(action,args);
+  }
+  function fail(err) { clear(err instanceof TypeError ? "No se pudo contactar con la API local." : err.message); }
+  async function signOut() {
+    const key=token; clear("Sesión cerrada en esta pestaña.");
+    if(key)try {await send("logout",{},key);}catch{if(!token)notice("La API no confirmó el cierre. La sesión caduca en un máximo de 15 minutos.");}
+  }
+  function render(data) {
+    permissions=data.permissions; page=data.page;
+    $("who").textContent=data.staff; $("server").textContent=data.server;
+    $("login").hidden=true;
+    $("account").hidden=$("dashboard").hidden=false;
+    if(!owner)$("example").hidden=!(permissions&4);
+    const totals=data.totals, total=Number(totals.total), players=Number(totals.players);
+    $("subtitle").textContent=total+(owner?" SS":" SS finalizadas")+" · "+players+(players===1?" jugador":" jugadores");
+    if(owner){
+      $("subtitle").textContent+=" · "+totals.staffCount+(Number(totals.staffCount)===1?" miembro del staff":" miembros del staff");
+      const option=make("option","Todo el equipo");option.value="";
+      $("member").replaceChildren(option);
+      for(const m of data.members){
+        const opt=make("option",m.name);opt.value=m.id;$("member").append(opt);
+      }
+      $("member").value=filter.member||"";
+    }
+    $("stats").replaceChildren();
+    for(const state of ["",...states]) {
+      const button=make("button",null,"stat");
+      button.setAttribute("aria-pressed",String(state===active));
+      button.append(badge(state),make("b",state?totals[state.toLowerCase()]:totals.allCount));
+      button.onclick=()=>{active=state===active?"":state; load(0);};
+      $("stats").append(button);
+    }
+    $("rows").replaceChildren();
+    for(const item of data.history) {
+      const row=make("tr"), result=make("td"), actions=make("td");
+      result.append(badge(item.result));
+      if((permissions&4)&&item.result!=="Running") {
+        const view=make("button","Detalles ↗");
+        view.setAttribute("aria-label","Ver detalles de "+item.player+" · "+item.id);
+        view.onclick=()=>openDetail(item.id);
+        actions.append(view);
+      } else actions.textContent="—";
+      const alias=make("td",item.player);
+      if(owner)alias.append(make("small",item.id));
+      row.append(alias,make("td",owner?item.staff:item.id),make("td",date(item.started)),result,actions);
+      $("rows").append(row);
+    }
+    $("empty").hidden=total!==0;
+    $("empty").textContent=active||filter.player||filter.date||filter.member?"No hay coincidencias con estos filtros.":owner?"Este servidor aún no tiene SS registradas.":"Todavía no tienes revisiones finalizadas.";
+    $("summary").textContent=total ? (page*15+1)+"–"+(page*15+data.history.length)+" de "+total : "0 revisiones";
+    $("prev").disabled=page===0; $("next").disabled=(page+1)*15>=total;
+    $("scope").textContent=preview?"Vista previa sin conexión. Todos los datos son ficticios.":owner?
+      "Los detalles y las descargas se habilitan al finalizar la SS. Las pruebas simuladas y las fichas manuales no aparecen en el historial." :(permissions&4)?
+      "Solo se muestran tus SS finalizadas. Las sesiones simuladas y las fichas manuales quedan fuera del historial.":
+      "Tu cuenta tiene acceso al historial. Para consultar detalles hace falta el permiso Evidencias.";
+  }
+  async function load(target) {
+    const id=++version;
+    closeDetail();notice("");
+    try {
+      const data=await send("history",{...filter,result:active,page:target});
+      if(id===version)render(data);
+    }catch(err){ if(id===version)fail(err); }
+  }
+  async function check() {
+    if(!token||checking||preview)return;
+    const id=version; checking=true;
+    try {
+      const data=await send("status");
+      if(id===version&&(permissions!==data.permissions||$("who").textContent!==data.staff||$("server").textContent!==data.server)){
+        closeDetail();$("dashboard").hidden=true;await load(page);
+      }
+    }catch(err){if(id===version)fail(err);}
+    finally{checking=false;}
+  }
+  async function download(session,format) {
+    const id=generation;
+    $("feedback").textContent="Comprobando permisos…";
+    try {
+      const {data}=await send("export",{session,format});
+      if(id!==generation)return;
+      const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      const link=make("a");
+      link.href=URL.createObjectURL(new Blob([bytes],{type:({txt:"text/plain",pdf:"application/pdf",json:"application/json"})[format]}));
+      link.download="ScreenCheckMc-"+Date.now()+"."+format;
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      $("feedback").textContent="Descarga solicitada. Guarda la copia en una carpeta privada.";
+    }catch(err){
+      if(id!==generation)return;
+      if(err.message.startsWith("Acceso")||err instanceof TypeError)fail(err);
+      else $("feedback").textContent=err.message;
+    }
+  }
+  async function openDetail(session) {
+    const id=++generation;
+    try {
+      const r=await send(session?"detail":"example",{session});
+      if(id!==generation)return;
+      $("heading").textContent=r.jugador+" · "+r.identificador;
+      const body=$("body");body.replaceChildren();
+      body.append(badge(r.resultado),make("p",r.servidor+" · "+r.staff+" · "+date(r.inicioUtc)+" UTC"),
+        make("p","Resultado original · "+r.original+"   /   Duración · "+(r.duracionSegundos==null?"Sin datos":r.duracionSegundos+" s")),
+        make("p",r.aviso,"muted"));
+      function section(title,items,describe) {
+        body.append(make("h3",title+" ("+items.length+")"));
+        if(!items.length)body.append(make("p","Sin registros."));
+        for(const entry of items){
+          const [name,info]=describe(entry), block=make("article");
+          block.append(make("strong",name),make("p",entry.motivo),make("p",info+" · "+date(entry.fechaUtc)+" UTC"));
+          body.append(block);
+        }
+      }
+      section("Evidencias",r.evidencias,e=>[(e.cliente||"Sin identificar")+" · "+e.tipoArchivo,"Fiabilidad "+e.fiabilidad]);
+      section("Historial de cambios",r.cambios,e=>[e.anterior+" → "+e.nuevo,e.accion+" · "+e.revisor]);
+      $("exports").replaceChildren();
+      if(session && (permissions&8) && !preview) {
+        for(const format of ["pdf","txt","json"]){
+          const button=make("button","Guardar "+format.toUpperCase(),format==="pdf"?"primary":"");
+          button.onclick=()=>download(session,format);
+          $("exports").append(button);
+        }
+      }
+      $("feedback").textContent="";
+      $("detail").showModal(); $("detail").scrollTop=0;
+    } catch(err){ if(id===generation) fail(err); }
+  }
+
+  $("filters").onsubmit=e=>{e.preventDefault();filter={player:$("player").value,date:$("day").value};if(owner)filter.member=$("member").value;load(0);};
+  $("reset").onclick=()=>{$("filters").reset();filter={};active="";load(0);};
+  $("reload").onclick=()=>load(page);
+  $("leave").onclick=signOut;
+  $("prev").onclick=()=>load(page-1); $("next").onclick=()=>load(page+1);
+  if(!owner)$("example").onclick=()=>openDetail(null);
+  $("close").onclick=closeDetail;
+  $("detail").oncancel=event=>{event.preventDefault();closeDetail();};
+  if(preview){
+    $("leave").hidden=$("login").hidden=true;
+    load(0);
+  }else{
+    window.addEventListener("pagehide",()=>clear(""));
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
+  }
+})();
+</script></body></html>
